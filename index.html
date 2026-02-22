@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GFC FK Review Finder - Find Flipkart Reviews Instantly</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+        background: linear-gradient(135deg, #1e3a8a 0%, #4f46e5 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: white;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 40px;
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      .logo {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-bottom: 10px;
+      }
+
+      .main-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        margin-bottom: 20px;
+        animation: slideUp 0.5s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      input {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 15px;
+        transition: all 0.3s;
+        font-family: inherit;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+      }
+
+      .btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: inherit;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 500;
+        display: none;
+        animation: fadeIn 0.3s ease-in;
+      }
+
+      .status.show {
+        display: block;
+      }
+
+      .status.loading {
+        background: rgba(59, 130, 246, 0.2);
+        color: #333;
+      }
+
+      .status.success {
+        background: rgba(16, 185, 129, 0.2);
+        color: #065f46;
+      }
+
+      .status.error {
+        background: rgba(239, 68, 68, 0.2);
+        color: #7f1d1d;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(0, 0, 0, 0.2);
+        border-radius: 50%;
+        border-top-color: #333;
+        animation: spin 0.8s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .history-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+      }
+
+      .history-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .clear-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+
+      .clear-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .history-item {
+        background: rgba(255, 255, 255, 0.25);
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 13px;
+        word-break: break-all;
+      }
+
+      .history-item:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: translateX(5px);
+      }
+
+      .history-empty {
+        text-align: center;
+        opacity: 0.7;
+        font-size: 14px;
+        padding: 10px;
+      }
+
+      .footer {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .telegram-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        padding: 12px 24px;
+        border-radius: 30px;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        font-size: 15px;
+        margin-top: 10px;
+      }
+
+      .telegram-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+
+      .footer-text {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 15px;
+        }
+
+        .logo {
+          font-size: 60px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .subtitle {
+          font-size: 14px;
+        }
+
+        .main-card {
+          padding: 20px;
+        }
+
+        input {
+          padding: 12px;
+          font-size: 16px;
+        }
+
+        .btn {
+          padding: 14px;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          margin-top: 50px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="logo">🔍</div>
+        <h1>GFC FK Review Finder</h1>
+        <div class="subtitle">Fully automatic - No manual checking needed!</div>
+      </div>
+
+      <div class="main-card">
+        <div class="input-group">
+          <label for="productUrl">Flipkart Product Link</label>
+          <input
+            type="url"
+            id="productUrl"
+            placeholder="Paste product link here..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button class="btn" id="findBtn">🚀 Find Reviews</button>
+
+        <div id="status" class="status"></div>
+      </div>
+
+      <div class="history-card">
+        <div class="history-header">
+          <div class="history-title">📜 Recent Searches</div>
+          <button class="clear-btn" id="clearHistory">Clear</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+
+      <div class="footer">
+        <div class="footer-text">💎 For Best Deals</div>
+        <a href="https://t.me/coraldeal" target="_blank" class="telegram-btn">
+          <span style="font-size: 20px">📢</span>
+          <span>Join Telegram Channel</span>
+        </a>
+      </div>
+    </div>
+
+    <script>
+      const API_URL =
+        "https://fk-review-finder-production.up.railway.app/api/check-review";
+
+      let isSearching = false;
+      let currentIndex = 1;
+      let maxIndex = 70;
+      let currentPid = "";
+
+      loadHistory();
+
+      document.getElementById("findBtn").addEventListener("click", async () => {
+        const url = document.getElementById("productUrl").value.trim();
+
+        if (!url) {
+          showStatus("Please paste a product link", "error");
+          return;
+        }
+
+        if (isSearching) {
+          showStatus("Already searching...", "error");
+          return;
+        }
+
+        const btn = document.getElementById("findBtn");
+        btn.disabled = true;
+        btn.textContent = "⏳ Searching...";
+
+        showStatus("Getting product ID...", "loading");
+
+        try {
+          let finalUrl = url;
+
+          if (url.includes("fkrt.to")) {
+            showStatus("Resolving short link...", "loading");
+            try {
+              const response = await fetch(url, {
+                method: "HEAD",
+                redirect: "follow",
+              });
+              finalUrl = response.url;
+            } catch (e) {
+              console.log("Short link resolution failed");
+            }
+          }
+
+          const urlObj = new URL(finalUrl);
+          const pid = urlObj.searchParams.get("pid");
+
+          if (!pid) {
+            showStatus("❌ Product ID not found", "error");
+            btn.disabled = false;
+            btn.textContent = "🚀 Find Reviews";
+            return;
+          }
+
+          currentPid = pid;
+          currentIndex = 1;
+          isSearching = true;
+
+          showStatus("Starting automatic search...", "loading");
+
+          await searchNextIndex();
+        } catch (error) {
+          showStatus("❌ Error: " + error.message, "error");
+          document.getElementById("findBtn").disabled = false;
+          document.getElementById("findBtn").textContent = "🚀 Find Reviews";
+          isSearching = false;
+        }
+      });
+
+      async function searchNextIndex() {
+        if (!isSearching) return;
+
+        if (currentIndex > maxIndex) {
+          showStatus(`❌ Not found in ${maxIndex} indexes`, "error");
+          document.getElementById("findBtn").disabled = false;
+          document.getElementById("findBtn").textContent = "🚀 Find Reviews";
+          isSearching = false;
+          return;
+        }
+
+        showStatus(
+          `🔎 Checking index ${currentIndex}/${maxIndex}...`,
+          "loading",
+        );
+
+        try {
+          const response = await fetch(
+            `${API_URL}?pid=${currentPid}&index=${currentIndex}`,
+          );
+          const data = await response.json();
+
+          if (data.success && data.isValid) {
+            // VALID PAGE FOUND! STOP HERE!
+            showStatus(
+              `✅ Found at index ${currentIndex}! Opening...`,
+              "success",
+            );
+
+            // Open the valid page
+            window.open(data.url, "_blank");
+
+            // Save to history
+            saveToHistory(data.url);
+
+            // STOP SEARCHING
+            isSearching = false;
+            document.getElementById("findBtn").disabled = false;
+            document.getElementById("findBtn").textContent = "🚀 Find Reviews";
+          } else {
+            // Invalid page, try next
+            console.log(`Index ${currentIndex}: Invalid`);
+            currentIndex++;
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            await searchNextIndex();
+          }
+        } catch (error) {
+          console.error("API Error:", error);
+          showStatus("❌ Backend error. Is server running?", "error");
+          isSearching = false;
+          document.getElementById("findBtn").disabled = false;
+          document.getElementById("findBtn").textContent = "🚀 Find Reviews";
+        }
+      }
+
+      function showStatus(message, type) {
+        const status = document.getElementById("status");
+        status.className = `status show ${type}`;
+
+        if (type === "loading") {
+          status.innerHTML = `<span class="spinner"></span>${message}`;
+        } else {
+          status.textContent = message;
+        }
+      }
+
+      function saveToHistory(url) {
+        let history = JSON.parse(localStorage.getItem("reviewHistory") || "[]");
+        history = history.filter((item) => item !== url);
+        history.unshift(url);
+        history = history.slice(0, 5);
+        localStorage.setItem("reviewHistory", JSON.stringify(history));
+        loadHistory();
+      }
+
+      function loadHistory() {
+        const history = JSON.parse(
+          localStorage.getItem("reviewHistory") || "[]",
+        );
+        const container = document.getElementById("historyList");
+
+        if (history.length === 0) {
+          container.innerHTML =
+            '<div class="history-empty">No recent searches</div>';
+          return;
+        }
+
+        container.innerHTML = history
+          .map((url) => {
+            const match = url.match(/reviews\/([^:]+):(\d+)/);
+            const pid = match ? match[1].substring(0, 10) + "..." : "Unknown";
+            const index = match ? match[2] : "?";
+            return `<div class="history-item" onclick="window.open('${url}', '_blank')">📦 ${pid} (Index: ${index})</div>`;
+          })
+          .join("");
+      }
+
+      document.getElementById("clearHistory").addEventListener("click", () => {
+        localStorage.removeItem("reviewHistory");
+        loadHistory();
+        showStatus("✅ History cleared", "success");
+        setTimeout(() => {
+          document.getElementById("status").classList.remove("show");
+        }, 2000);
+      });
+
+      document
+        .getElementById("productUrl")
+        .addEventListener("keypress", (e) => {
+          if (e.key === "Enter") {
+            document.getElementById("findBtn").click();
+          }
+        });
+    </script>
+  </body>
+</html>
